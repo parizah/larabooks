@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\Book;
+use App\Models\BookCategory;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 
@@ -13,31 +14,38 @@ class BookController extends Controller
     public function index()
     {
         $books = Book::all();
-        return view('books.index', compact('books'));
+        $categories = BookCategory::all();
+        return view('books.index', compact('books', 'categories'));
     }
+
 
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        return view('books.create');    
-    }
+  public function create()
+{
+    $categories = BookCategory::all();
+    return view('books.create', compact('categories'));
+}
+
 
     /**
      * Store a newly created resource in storage.
      */
 
     public function store(Request $request): RedirectResponse
-    {
-        // Validate the incoming request
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-        ]);
+		{
+			// Validate the incoming request
+			$validated = $request->validate([
+		'title' => 'required|string|max:255',
+		'book_category_id' => 'nullable|exists:book_categories,id',
+		]);
+
 
         // Create and save the book
         Book::create($validated);
+	
 
         // Redirect back to the book list with a success message
         return redirect()->route('books.index')->with('success', 'Book created successfully!');
@@ -54,9 +62,10 @@ class BookController extends Controller
      * Show the form for editing the specified resource.
      */
     public function edit(Book $book)
-	{
-		return view('books.edit', compact('book'));
-	}
+{
+    $categories = BookCategory::all();
+    return view('books.edit', compact('book', 'categories'));
+}
 
     /**
      * Update the specified resource in storage.
@@ -64,10 +73,12 @@ class BookController extends Controller
    public function update(Request $request, Book $book): RedirectResponse
 	{
 		$validated = $request->validate([
-			'title' => 'required|string|max:255',
-		]);
+    'title' => 'required|string|max:255',
+    'book_category_id' => 'nullable|exists:book_categories,id',
+	]);
 
-		$book->update($validated);
+
+	$book->update($validated);
 
 		return redirect()->route('books.index')->with('success', 'Book updated successfully!');
 	}
